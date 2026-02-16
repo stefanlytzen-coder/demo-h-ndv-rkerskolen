@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Follow-Up Demo</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:'DM Sans',-apple-system,sans-serif;
+    background:#0F4D2E;
+    display:flex;justify-content:center;align-items:center;
+    min-height:100vh;min-height:100dvh;
+    padding:20px 12px;
+    -webkit-font-smoothing:antialiased;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .wrap{width:100%;max-width:400px}
+
+  .phone{
+    background:#fff;border-radius:32px;
+    overflow:hidden;
+    box-shadow:0 20px 60px rgba(0,0,0,0.3);
+    position:relative;
+  }
+  .phone-top{
+    background:#1B7A4A;padding:14px 18px 12px;
+    display:flex;align-items:center;gap:10px;
+  }
+  .phone-top span{color:#fff;font-weight:700;font-size:15px}
+  .phone-top .dot{width:10px;height:10px;background:#4ADE80;border-radius:50%}
+
+  .messages{
+    background:#E8E5DF;min-height:420px;max-height:60vh;
+    overflow-y:auto;padding:14px;
+    scroll-behavior:smooth;
+  }
+  .messages::-webkit-scrollbar{width:3px}
+  .messages::-webkit-scrollbar-thumb{background:rgba(0,0,0,0.12);border-radius:3px}
+
+  .msg{
+    margin-bottom:10px;opacity:0;transform:translateY(8px);
+    animation:msgIn 0.35s ease forwards;
+  }
+  @keyframes msgIn{to{opacity:1;transform:translateY(0)}}
+
+  .bubble{
+    max-width:88%;padding:9px 13px;
+    font-size:14px;line-height:1.5;
+    box-shadow:0 1px 1px rgba(0,0,0,0.04);
+    white-space:pre-line;
+  }
+  .bubble .time{font-size:10px;color:#999;text-align:right;margin-top:3px}
+
+  .msg.system{display:flex;justify-content:flex-start}
+  .msg.system .bubble{
+    background:#FEF3C7;border:1px solid #FDE68A;
+    border-radius:14px 14px 14px 4px;color:#111;
+  }
+  .msg.customer{display:flex;justify-content:flex-end}
+  .msg.customer .bubble{
+    background:#DCF8C6;border-radius:14px 14px 4px 14px;color:#111;
+  }
+  .msg.you{display:flex;justify-content:flex-start}
+  .msg.you .bubble{
+    background:#fff;border-radius:14px 14px 14px 4px;color:#111;
+  }
+
+  .msg.result{display:flex;justify-content:center}
+  .msg.result .bubble{
+    background:#0F4D2E;color:#fff;text-align:center;
+    border-radius:16px;max-width:100%;padding:20px;
+  }
+  .msg.result .big{font-size:32px;font-weight:800;margin:8px 0 4px}
+  .msg.result .sub{font-size:12px;color:rgba(255,255,255,0.55)}
+
+  .phone-bottom{
+    background:#E8E5DF;padding:12px 14px 16px;
+    border-top:1px solid #D5D3CC;
+    text-align:center;
+  }
+  .tap-btn{
+    background:#1B7A4A;color:#fff;border:none;
+    padding:13px 28px;border-radius:14px;
+    font-size:15px;font-weight:700;font-family:inherit;
+    cursor:pointer;width:100%;
+    box-shadow:0 2px 8px rgba(27,122,74,0.3);
+    transition:transform 0.1s;
+  }
+  .tap-btn:active{transform:scale(0.97)}
+  .tap-btn.restart{background:#0F4D2E}
+
+  .label{
+    text-align:center;margin-bottom:14px;
+    font-size:12px;font-weight:600;color:rgba(255,255,255,0.45);
+    letter-spacing:1px;text-transform:uppercase;
+  }
+  .counter{
+    text-align:center;margin-top:14px;
+    font-size:12px;color:rgba(255,255,255,0.35);
+  }
+
+  .typing{
+    display:flex;gap:4px;padding:8px 14px;
+    align-items:center;
+  }
+  .typing span{
+    width:7px;height:7px;background:#999;border-radius:50%;
+    animation:blink 1.2s infinite;
+  }
+  .typing span:nth-child(2){animation-delay:0.2s}
+  .typing span:nth-child(3){animation-delay:0.4s}
+  @keyframes blink{0%,60%,100%{opacity:0.3}30%{opacity:1}}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <div class="label">Tryk for at se hvad der sker</div>
+  <div class="phone">
+    <div class="phone-top">
+      <div class="dot"></div>
+      <span>🔨 Jens — din telefon</span>
+    </div>
+    <div class="messages" id="messages"></div>
+    <div class="phone-bottom">
+      <button class="tap-btn" id="btn" onclick="next()">Start demo →</button>
+    </div>
+  </div>
+  <div class="counter" id="counter"></div>
+</div>
+
+<script>
+const steps = [
+  // 1 — New lead notification
+  [
+    { type:"system", text:"📥 NY HENVENDELSE\n\nLars Hansen — Aalborg\n\"Hej, jeg har brug for nyt tag.\nCa. 120 kvm. Kan I give et tilbud?\"\n\n☎️ 12 34 56 78", time:"14:32" },
+  ],
+  // 2 — Auto SMS sent to customer
+  [
+    { type:"system", text:"✅ Auto-svar sendt til Lars:\n\n💬 \"Hej Lars, tak for din henvendelse 👋 Jeg kigger på det og vender tilbage snarest. / Jens\"\n\nDu behøver ikke gøre noget.", time:"14:34" },
+  ],
+  // 3 — Next morning safety check
+  [
+    { type:"system", text:"⏰ God morgen Jens!\n\nDu har ikke ringet Lars Hansen endnu.\nJeg sender ham en opfølgning om 30 min.\n\nSvar STOP hvis du har kontaktet ham.", time:"Dag 2 · 07:45" },
+  ],
+  // 4 — Follow-up sent
+  [
+    { type:"system", text:"✅ Opfølgning sendt til Lars:\n\n💬 \"Hej Lars, jeg er ude på opgave men vil gerne høre mere. Kan du sende et par billeder af taget? 📸 / Jens\"", time:"08:15" },
+  ],
+  // 5 — Customer replies!
+  [
+    { type:"system", text:"⚡ LARS HAR SVARET!\n\n\"Hej Jens! Her er et par billeder. Taget er fra 1985 😅 Hvor hurtigt kan I starte?\"\n\n→ Ring ham nu: 12 34 56 78\n\n🔴 Auto-sekvens stoppet", time:"09:22" },
+  ],
+  // 6 — You call, send quote, mark it
+  [
+    { type:"you", text:"TILBUD SENDT", time:"15:38" },
+    { type:"system", text:"✅ Tilbuds-opfølgning sat op.\nLars får en påmindelse om 2 dage.", time:"15:38" },
+  ],
+  // 7 — Quote follow-up closes the deal
+  [
+    { type:"system", text:"✅ Påmindelse sendt til Lars:\n\n💬 \"Hej Lars, nåede du at kigge tilbuddet igennem? Sig til hvis du er i tvivl 😊 / Jens\"", time:"Dag 4 · 08:15" },
+    { type:"system", text:"🎉 LARS HAR SVARET!\n\n\"Det røg i glemmekassen 😅\nDet ser godt ud — vi kører!\nHvornår kan I starte?\"", time:"10:03" },
+  ],
+  // 8 — Result
+  [
+    { type:"result" },
+  ],
+];
+
+let current = -1;
+const msgBox = document.getElementById("messages");
+const btn = document.getElementById("btn");
+const counter = document.getElementById("counter");
+
+function next() {
+  current++;
+  if (current >= steps.length) {
+    // Reset
+    current = -1;
+    msgBox.innerHTML = "";
+    btn.textContent = "Start demo →";
+    btn.className = "tap-btn";
+    counter.textContent = "";
+    return;
+  }
+
+  const msgs = steps[current];
+  
+  msgs.forEach((m, i) => {
+    setTimeout(() => {
+      const div = document.createElement("div");
+      
+      if (m.type === "result") {
+        div.className = "msg result";
+        div.innerHTML = `
+          <div class="bubble">
+            <div style="font-size:28px;margin-bottom:6px">🎉</div>
+            <div style="font-weight:700;font-size:16px">Opgave lukket!</div>
+            <div class="sub" style="margin:6px 0 12px">Uden opfølgning var denne opgave tabt.</div>
+            <div class="big">85.000 kr.</div>
+            <div class="sub">vundet — med 0 minutters arbejde fra dig</div>
+            <div style="border-top:1px solid rgba(255,255,255,0.15);margin-top:16px;padding-top:14px">
+              <div class="sub" style="margin-bottom:4px">Hvis det sker 3-5 gange om måneden:</div>
+              <div style="font-size:26px;font-weight:800">250-425.000 kr.</div>
+              <div class="sub">ekstra omsætning per håndværker per år</div>
+            </div>
+          </div>
+        `;
+      } else {
+        div.className = "msg " + m.type;
+        div.innerHTML = `<div class="bubble">${m.text}${m.time ? '<div class="time">' + m.time + '</div>' : ''}</div>`;
+      }
+      
+      div.style.animationDelay = (i * 150) + "ms";
+      msgBox.appendChild(div);
+      
+      // Scroll to bottom
+      setTimeout(() => {
+        msgBox.scrollTop = msgBox.scrollHeight;
+      }, 50);
+    }, i * 300);
+  });
+
+  // Update button
+  if (current === steps.length - 1) {
+    btn.textContent = "Start forfra ↻";
+    btn.className = "tap-btn restart";
+  } else if (current === 0) {
+    btn.textContent = "Tryk for næste →";
+  }
+
+  counter.textContent = (current + 1) + " / " + steps.length;
+}
+</script>
+
+</body>
+</html>
